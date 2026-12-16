@@ -92,3 +92,7 @@ The independent suite does not import the loader or dbt models. To run it agains
 The ingestion is incremental by immutable batch. dbt rebuilds derived models to re-resolve late data. The historical load is a backfill using the current contract. This lab does not simulate legacy schema conversion, log-based CDC or production scale. The test oracles are intentionally specific to the fixture set. A new scenario requires independent expectations.
 
 Publication uses a single local writer. A killed process can leave writer.lock. Verify the writer is stopped before removing a stale lock. Close external database readers before replacement on Windows. Hashes and run metadata support troubleshooting; they provide no regulated validation or tamper-proof storage.
+
+## Extending the test suite
+
+Keep warehouse transformations in dbt and independent checks in `quality/sql`. For each new scenario, document the grain, units, time boundaries and revision rules. Calculate expected results from the source contract. Use synthetic data and run both environments and the recovery suite before committing.

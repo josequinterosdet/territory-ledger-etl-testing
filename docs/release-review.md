@@ -35,7 +35,7 @@ The data owner approves mapping and exceptions. The engineer implements the mode
 
 1. Check job status, reporting cutoff and expected batch supplied independently by the scheduler. After a new local run, try python -m scripts.monitor artifacts/dev/published.duckdb --expected-batch 3 --max-minutes 30. The 30-minute value is illustrative. The lab assumes UTC load timestamps. Transaction dates are not arrival timestamps. A stored historical sample should fail a live freshness check.
 2. Block an unexpected ledger gap, a mismatched key or a financial variance. Review quarantine by reason. In this fixture D must resolve by batch 2. E remains excluded because its refund exceeds gross. Do not infer that all future quarantines are acceptable.
-3. Verify the retail total of USD 130.50 and February West of USD 53.50. In a connected BI system test a restricted region account, drill to B, F and I, export and reconcile the filtered output. Repeat with an unrestricted account. Record role, report version, refresh time and filters. No dashboard was connected in this lab.
+3. Verify the retail total of USD 130.50 and February West of USD 53.50. In a connected BI system test a restricted region account, drill to B, F and I, export and reconcile the filtered output. Repeat with an unrestricted account. Record role, report version, refresh time and filters. The bundled HTML dashboard supports filtering and CSV export. Role-based access and scheduled refresh require a separate BI deployment.
 4. Supply release ID, source cutoff, failed keys, amount at risk, evidence, ticket and retest status to stakeholders. Recommend approval only for the tested local warehouse scope. Production readiness and user acceptance remain unassessed.
 
 ## Experiments
