@@ -1,1 +1,72 @@
-# territory-ledger
+# Territory Ledger
+
+**Can finance approve a settlement when both totals match?** Open [the interactive dashboard](territory-ledger.html) locally. Select **Offsetting credits**. The total stays at $130.50 while sales A and B differ by one dollar each. Select **Wrong account** to see a monetary match with the wrong recipient. Reset and filter February West to reconcile $53.50 across I, B and F.
+
+## Independent settlement control
+
+Seven input tables cover commercial sales, CRM, prices, product names, channel assignments, settlement events and an account crosswalk. A dbt model selects the latest event per sale. Pytest independently processes inserts, updates and deletes in source sequence order. The fixture includes a cancelled sale, duplicated delivery, unordered events and a partner ID change. The SQL control FN-02 reconciles both monetary value and canonical recipient.
+
+The shared [control catalog](quality/controls.yml) supplies rule IDs, owners and SQL references to the release tests and monitoring command. The sample treats these controls as blocking. The dashboard simulates issues in memory only.
+
+Regenerate the dashboard from the bundled database with `python -m scripts.dashboard`. Run optional DOM checks from the repository root with `npm ci --prefix bi` then `node --test bi/test.cjs`. Run `python -m scripts.probe` for the separate corruption drills.
+
+## Warehouse and QA
+
+An independent QA harness for a synthetic commercial data warehouse. The scenario combines CRM assignments, retail channels, product names, historical pricing and sales revisions. It contains no patient data.
+
+Read the [release review and traceability matrix](docs/release-review.md) for the business case, example defect and manual BI acceptance steps. See [verification scope](VALIDATION.md).
+
+**Start with [the observed report](evidence/report.html)** or open [the sample database](evidence/sample.duckdb) read-only with DuckDB 1.3.2. Try the queries in [the walkthrough](docs/walkthrough.md).
+
+## Run locally
+
+Use Python 3.12 in a dedicated environment. From this directory in Windows PowerShell:
+
+```powershell
+py -3.12 -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.lock
+python -m scripts.release --env dev
+python -m scripts.release --env prod
+python -m pytest checks -q --junitxml=artifacts/recovery.xml
+python -m scripts.report
+```
+
+On Linux use `python3.12 -m venv .venv` and `source .venv/bin/activate` for the first two commands. The lock was resolved on Linux. Windows has not been tested. Use the Docker route if native dependencies are unavailable.
+
+Open artifacts/report.html. For a single stage use `python -m scripts.release --env dev --batch 1 --root artifacts/practice`, then advance the batch to 2 and 3 using the same root. Each environment has its own published.duckdb and runs folder. Repeating a known batch rechecks current state without republishing. Use a fresh root to observe earlier stages again.
+
+## Scenario and independent oracles
+
+| Batch | Input event | Facts | Quarantined | Net USD |
+| --- | --- | ---: | ---: | ---: |
+| 1 | Initial snapshot, missing account D and excessive refund E | 3 | 2 | 80.00 |
+| 2 | Refund correction, duplicate F, late account C3, C1 region change, P1 spelling fix | 5 | 1 | 108.50 |
+| 3 | Historical sales before and exactly on the price and region boundary | 7 | 1 | 130.50 |
+
+Amounts are integer cents. The warehouse grain is one latest revision per sale. Identical events remain in raw data for reconciliation. Conflicting payloads at the same revision stop ingestion. Effective periods include the start and exclude the end. The account key combines account ID and effective date. Product name changes overwrite the old label. The mart grain is calendar month, region and distributor.
+
+| Layer | Owner and rules |
+| --- | --- |
+| pipeline/source.py | Pandas files or a PostgreSQL repeatable-read transaction selected by SOURCE_DSN |
+| pipeline/landing.py | Ordered batch ledger, schema checks and input fingerprints |
+| warehouse/models | dbt SQL for staging, dimensions, facts, quarantine and BI |
+| quality | Read-only DuckDB connection, independent CSV parity, fixed expected rows, SQL exceptions and Great Expectations |
+| scripts/release.py | Lock, isolated candidate, dbt build, Pytest gate and same-filesystem replacement |
+| checks | Integration drills for drift, replay conflicts, concurrency, failure containment and recovery |
+
+The independent suite does not import the loader or dbt models. To run it against an existing warehouse set WAREHOUSE_FILE to the absolute database path and run `python -m pytest quality/tests -q`. Each release emits JUnit XML, dbt execution metadata and Allure results. With the optional Allure CLI, run `allure serve PATH_TO_RUN/allure` using a specific run directory.
+
+## Optional integrations
+
+**PostgreSQL**. Start with a fresh project-specific Compose stack. Run `docker compose build`, then `docker compose run --rm verify`. The seed service creates rx_source in a disposable database, so a second seed against that database intentionally fails. Use `docker compose down -v` only to discard that lab stack and its disposable volumes. No host database port is required. The credentials are local demo values. To use an empty dedicated external database instead, set SOURCE_DSN, run `python -m scripts.seed` once and use a fresh release root. Tests compare the database extract to the versioned CSV contract.
+
+**Airflow**. Place orchestration/rx_warehouse.py in an existing Airflow 2.10 DAG directory. Set RX_LAB on the Linux worker to the absolute project directory containing the activated-on-demand .venv. All tasks require the same workspace. Trigger rx_warehouse manually. Keep Airflow dependencies separate from the warehouse environment.
+
+**CI**. The workflow runs the file-backed environments independently and adds a PostgreSQL Compose job. It uploads evidence even on failure. A local run does not establish a hosted CI result.
+
+## Design limits
+
+The ingestion is incremental by immutable batch. dbt rebuilds derived models to re-resolve late data. The historical load is a backfill using the current contract. This lab does not simulate legacy schema conversion, log-based CDC or production scale. The test oracles are intentionally specific to the fixture set. A new scenario requires independent expectations.
+
+Publication uses a single local writer. A killed process can leave writer.lock. Verify the writer is stopped before removing a stale lock. Close external database readers before replacement on Windows. Hashes and run metadata support troubleshooting; they provide no regulated validation or tamper-proof storage.

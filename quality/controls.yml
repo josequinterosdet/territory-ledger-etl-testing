@@ -1,0 +1,8 @@
+- {id: AC-01, rule: account_mapping, owner: CRM, severity: block}
+- {id: AC-02, rule: account_history, owner: CRM, severity: block}
+- {id: AC-03, rule: active_sale, owner: Warehouse, severity: block}
+- {id: LD-01, rule: batch_ledger, owner: Ingestion, severity: block}
+- {id: FN-01, rule: net_identity, owner: Finance, severity: block}
+- {id: BI-01, rule: mart_balance, owner: Analytics, severity: block}
+- {id: FN-02, rule: settlement_match, owner: Finance, severity: block}
+- {id: MD-01, rule: master_keys, owner: MasterData, severity: block}

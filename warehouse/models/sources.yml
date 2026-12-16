@@ -1,0 +1,37 @@
+version: 2
+sources:
+  - name: landing
+    schema: main
+    tables:
+      - {name: raw_sales}
+      - {name: raw_crm}
+      - {name: raw_channel}
+      - {name: raw_products}
+      - {name: raw_prices}
+      - {name: raw_settlements}
+      - {name: raw_crosswalk}
+models:
+  - name: settlement_balance
+    columns:
+      - name: sale_id
+        data_tests: [unique, not_null]
+      - name: account_id
+        data_tests: [not_null]
+  - name: fact_sales
+    columns:
+      - name: sale_id
+        data_tests: [unique, not_null]
+      - name: account_key
+        data_tests:
+          - not_null
+          - relationships:
+              to: ref('dim_account')
+              field: account_key
+  - name: dim_product
+    columns:
+      - name: product_id
+        data_tests: [unique, not_null]
+  - name: dim_account
+    columns:
+      - name: account_key
+        data_tests: [unique, not_null]

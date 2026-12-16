@@ -1,0 +1,14 @@
+✔ published sales (1.379039ms)
+✔ West February drill and CSV (10.27976ms)
+✔ empty segment (0.954619ms)
+✔ offsetting errors (15.152748ms)
+✔ wrong recipient (8.075638ms)
+✔ reset preserves original data (11.211185ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 698.057692

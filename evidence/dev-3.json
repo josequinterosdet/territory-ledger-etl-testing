@@ -1,0 +1,8 @@
+{
+  "environment": "dev",
+  "batch": 3,
+  "status": "published",
+  "started": "2026-12-16T12:19:57.619768+00:00",
+  "changed": true,
+  "sha256": "53f075180a2c5e27a5fe61048fa5f21f9f385835cbdd987b1882e1f0e53a68fa"
+}

@@ -1,0 +1,33 @@
+{
+  "offsetting_credits": [
+    "test_control[settlement_match]",
+    "test_event_replay"
+  ],
+  "wrong_account": [
+    "test_control[settlement_match]",
+    "test_entity_resolution"
+  ],
+  "incorrect_doctor": [
+    "test_control[account_mapping]"
+  ],
+  "wrong_pharmacy": [
+    "test_control[account_mapping]"
+  ],
+  "closed_current_account": [
+    "test_control[account_history]",
+    "test_control[active_sale]"
+  ],
+  "missing_checkpoint": [
+    "test_control[batch_ledger]"
+  ],
+  "duplicate_month": [
+    "test_control[mart_balance]",
+    "test_bi_grain"
+  ],
+  "missed_refund": [
+    "test_control[net_identity]",
+    "test_control[settlement_match]",
+    "test_facts",
+    "test_net_total"
+  ]
+}

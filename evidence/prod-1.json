@@ -1,0 +1,8 @@
+{
+  "environment": "prod",
+  "batch": 1,
+  "status": "published",
+  "started": "2026-12-16T12:19:41.873301+00:00",
+  "changed": true,
+  "sha256": "74e48d9b799ce035bce65f5199af4631ca8ee910d3a8621720bb290bbbb892eb"
+}

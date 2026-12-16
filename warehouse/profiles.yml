@@ -1,0 +1,7 @@
+rxlab:
+  target: lab
+  outputs:
+    lab:
+      type: duckdb
+      path: "{{ env_var('WAREHOUSE_FILE') }}"
+      threads: 2

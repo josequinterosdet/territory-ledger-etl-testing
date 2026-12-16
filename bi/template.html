@@ -1,0 +1,63 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Territory Ledger | Settlement review</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f5f2;color:#15312f;font:15px/1.5 system-ui,sans-serif}
+main{max-width:1100px;margin:auto;padding:34px 4%}header,.tools,.grid,.bar{display:flex;gap:16px;align-items:center;flex-wrap:wrap}header{justify-content:space-between;border-bottom:1px solid #cfd8d4;padding-bottom:18px}
+small,label,th{font-size:11px;font-weight:700;letter-spacing:1.1px;text-transform:uppercase}small{color:#40645c}h1{font:normal clamp(32px,5vw,50px) Georgia;margin:24px 0 8px;letter-spacing:-1px}
+button,select{font:14px system-ui;border:1px solid #b0c4bd;background:white;color:#163734;border-radius:6px;padding:10px;cursor:pointer}select{display:block;margin-top:5px}button{background:#174f46;color:white;border-color:#174f46}.tools{align-items:flex-end;margin:24px 0}.tools label:last-of-type{flex:1}.grid article{flex:1;min-width:145px;padding:18px;background:#fff;border-top:3px solid #248374;border-radius:5px}.grid b{display:block;font-size:30px;font-weight:600;font-variant-numeric:tabular-nums}
+#notice{background:#dbeee5;padding:14px 18px;margin:20px 0;border-radius:5px}#notice.bad{background:#f9e2d8;color:#853826}.scroll{overflow:auto}table{border-collapse:collapse;width:100%;white-space:nowrap;font-variant-numeric:tabular-nums}
+td,th{padding:12px 10px;text-align:left;border-bottom:1px solid #dbe3e0}td:nth-last-child(-n+3),th:nth-last-child(-n+3){text-align:right}tr.bad{background:#ffe6d9}h2{font-size:19px;margin:25px 0 8px}p{color:#52696a}.bar{margin:6px 0}.bar span{width:56px}.bar i{display:block;height:11px;background:#268477;border-radius:2px}footer{margin-top:18px;font-size:13px;color:#52696a}
+</style><main><header><strong>Territory Ledger</strong><small>Commercial QA &nbsp; / &nbsp; Synthetic data · USD</small></header>
+<h1>Settlement review</h1><p>Reconcile net sales with the amounts credited to each pharmacy. Switch scenarios to investigate a discrepancy.</p>
+<div class="tools"><label>Period<select id="month"><option value="">All months</option><option>2024-12</option><option>2025-01</option><option>2025-02</option></select></label>
+<label>Region<select id="region"><option value="">All regions</option><option>East</option><option>South</option><option>West</option></select></label>
+<label>Scenario<select id="scenario"><option value="clean">Published data</option><option value="offset">Offsetting credits</option><option value="identity">Wrong account</option></select></label>
+<button id="reset">Reset</button><button id="export">Export CSV</button></div>
+<section class="grid"><article><small>Net sales</small><b id="sales"></b></article><article><small>Credited</small><b id="paid"></b></article><article><small>Difference</small><b id="delta"></b></article><article><small>Exceptions</small><b id="errors"></b></article></section>
+<div role="status" id="notice"></div><h2>Sales by territory</h2><div id="bars"></div>
+<h2>Transaction detail</h2><div class="scroll"><table><thead><tr><th>Sale</th><th>Date</th><th>Region</th><th>Pharmacy</th><th>Expected → paid</th><th>Net</th><th>Credit</th><th>Variance</th></tr></thead><tbody id="detail"></tbody></table></div>
+<footer>Batch 03 · The review covers accepted sales only. Rejected sale E stays in quarantine. Simulations change only this view.</footer></main>
+<script>
+const source=__ROWS__;
+const el=id=>document.getElementById(id);
+const usd=cents=>(cents/100).toLocaleString("en-US",{style:"currency",currency:"USD"});
+let view=[];
+function render(){
+ const scenario=el("scenario").value, region=el("region").value;
+ view=source.filter(r=>(!region||r.region===region)&&r.day.startsWith(el("month").value)).map(row=>{
+  const r={...row};
+  if(scenario==="offset") r.credit+=r.id==="A"?100:r.id==="B"?-100:0;
+  if(scenario==="identity"&&r.id==="B")r.recipient="C2";
+  r.variance=r.credit-r.net;r.bad=r.variance!==0||r.account!==r.recipient;return r;
+ });
+ const total=key=>view.reduce((v,r)=>v+r[key],0);
+ const issues=view.filter(r=>r.bad).map(r=>r.id);
+ for(const [field,key] of [["sales","net"],["paid","credit"],["delta","variance"]])el(field).textContent=usd(total(key));
+ el("errors").textContent=issues.length;
+ el("notice").className=issues.length?"bad":"";
+ el("notice").textContent=!view.length?"No sales for this selection.":issues.length?"Hold for review · Check sale "+issues.join(", ")+". Verify both the amount and the recipient.":"All "+view.length+" selected sales match their settlements.";
+ el("bars").replaceChildren();el("detail").replaceChildren();
+ const groups={};
+ for(const r of view){
+  groups[r.region]=(groups[r.region]||0)+r.net;
+  const tr=el("detail").insertRow();if(r.bad)tr.className="bad";
+  for(const v of [r.id,r.day,r.region,r.pharmacy,r.account+" → "+r.recipient,usd(r.net),usd(r.credit),usd(r.variance)])tr.insertCell().textContent=v;
+ }
+ for(const [name,n] of Object.entries(groups).sort((a,b)=>b[1]-a[1])){
+  const bar=document.createElement("div");bar.className="bar";
+  const label=document.createElement("span");label.textContent=name;
+  const mark=document.createElement("i");mark.style.width=(n/total("net")*52)+"%";
+  bar.append(label,mark,usd(n));el("bars").append(bar);
+ }
+}
+for(const select of document.querySelectorAll("select"))select.onchange=render;
+el("reset").onclick=()=>{document.querySelectorAll("select").forEach(x=>x.selectedIndex=0);render()};
+function csv(){
+ const keys=["id","day","region","pharmacy","account","partner","recipient","net","credit","variance","bad"];
+ return [keys.join(","),...view.map(r=>keys.map(k=>JSON.stringify(r[k])).join(","))].join("\r\n");
+}
+el("export").onclick=()=>{
+ const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv()],{type:"text/csv"}));
+ a.download="settlements-"+el("scenario").value+"-cents.csv";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+};render();
+</script></html>

@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+.venv/
+.env
+.pytest_cache/
+artifacts/
+warehouse/target/
+warehouse/logs/
+warehouse/.user.yml
+*.duckdb*
+.git/
+node_modules/

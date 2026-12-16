@@ -1,0 +1,5 @@
+batch,account_id,doctor_id,region,effective
+1,C1,MD1,East,2024-01-01
+1,C2,MD2,South,2024-01-01
+2,C1,MD1,West,2025-02-01
+2,C3,MD3,East,2025-01-01

@@ -1,0 +1,5 @@
+batch,partner_ref,account_id
+1,LEGACY-A,C1
+1,ERP-B,C2
+2,ERP-A,C1
+2,ERP-C,C3

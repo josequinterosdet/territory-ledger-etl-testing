@@ -1,0 +1,9 @@
+{
+  "sales": "batch BIGINT,sale_id VARCHAR,revision BIGINT,sold_on DATE,product_id VARCHAR,account_id VARCHAR,units BIGINT,discount BIGINT,refund BIGINT",
+  "crm": "batch BIGINT,account_id VARCHAR,doctor_id VARCHAR,region VARCHAR,effective DATE",
+  "channel": "batch BIGINT,account_id VARCHAR,pharmacy VARCHAR,distributor VARCHAR",
+  "products": "batch BIGINT,product_id VARCHAR,label VARCHAR",
+  "prices": "batch BIGINT,product_id VARCHAR,effective DATE,cents BIGINT",
+  "settlements": "batch BIGINT,seq BIGINT,op VARCHAR,sale_id VARCHAR,partner_ref VARCHAR,cents BIGINT",
+  "crosswalk": "batch BIGINT,partner_ref VARCHAR,account_id VARCHAR"
+}
