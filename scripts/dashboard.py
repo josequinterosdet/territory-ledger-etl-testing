@@ -1,10 +1,11 @@
 """Render the public synthetic dataset only."""
+import os
 import json
 from pathlib import Path
 
 import duckdb
 
-with duckdb.connect("evidence/sample.duckdb", read_only=True) as db:
+with duckdb.connect(os.getenv("DASHBOARD_DB", "evidence/sample.duckdb"), read_only=True) as db:
     result = db.execute("""
         select f.sale_id as id, cast(sold_on as varchar) as day, region, pharmacy,
                a.account_id as account, partner_ref as partner, f.net as net,

@@ -1,4 +1,26 @@
-# Territory Ledger
+# Territory Ledger | ETL Testing
+
+**Run the full demo with Docker Compose v2.** Download the repository ZIP from GitHub and extract it, or clone it. Start Docker Desktop in Linux container mode and open a terminal in the directory containing `compose.yaml`.
+
+```sh
+docker compose up --build --exit-code-from verify
+```
+
+Docker builds the local image `territory-ledger-etl-testing:local` and starts PostgreSQL 16. The first build needs internet access. Python, Node.js, DuckDB, dbt, Great Expectations and the test dependencies run inside the image. No separate database, host language runtime, cloud subscription or API key is required.
+
+The verify container seeds seven synthetic tables, runs three loads in each local environment, checks recovery and tests the generated dashboard. The exit-code flag stops the database when verification finishes and returns the test result. Plain `docker compose up --build` also runs the suite but leaves PostgreSQL running until you press Ctrl+C.
+
+After the PASS message, open these files in your browser from the extracted folder.
+
+| Local file | Contents |
+| --- | --- |
+| `artifacts/report.html` | Last successful run, with expandable dbt and Pytest results |
+| `artifacts/dashboard.html` | Interactive settlement review from the newly built warehouse |
+| `artifacts/docker/<run-id>/` | Detailed per-run evidence, DuckDB databases and JUnit files |
+
+Repeat the same command to create a new run. Previous evidence is preserved. On failure, check the terminal and the newest run folder. The top-level files retain the previous successful result. Use `docker compose down` to remove the stopped containers and network. The database uses temporary storage and exposes no host port. Host reports remain in artifacts.
+
+To preview the project without Docker, open `territory-ledger.html` and `evidence/report.html` from the extracted folder. These are bundled examples.
 
 **Can finance approve a settlement when both totals match?** Open [the interactive dashboard](territory-ledger.html) locally. Select **Offsetting credits**. The total stays at $130.50 while sales A and B differ by one dollar each. Select **Wrong account** to see a monetary match with the wrong recipient. Reset and filter February West to reconcile $53.50 across I, B and F.
 
@@ -18,7 +40,7 @@ Read the [release review and traceability matrix](docs/release-review.md) for th
 
 **Start with [the observed report](evidence/report.html)** or open [the sample database](evidence/sample.duckdb) read-only with DuckDB 1.3.2. Try the queries in [the walkthrough](docs/walkthrough.md).
 
-## Run locally
+## Optional Python setup without Docker
 
 Use Python 3.12 in a dedicated environment. From this directory in Windows PowerShell:
 
@@ -59,7 +81,7 @@ The independent suite does not import the loader or dbt models. To run it agains
 
 ## Optional integrations
 
-**PostgreSQL**. Start with a fresh project-specific Compose stack. Run `docker compose build`, then `docker compose run --rm verify`. The seed service creates rx_source in a disposable database, so a second seed against that database intentionally fails. Use `docker compose down -v` only to discard that lab stack and its disposable volumes. No host database port is required. The credentials are local demo values. To use an empty dedicated external database instead, set SOURCE_DSN, run `python -m scripts.seed` once and use a fresh release root. Tests compare the database extract to the versioned CSV contract.
+**External PostgreSQL**. Compose already supplies the local demo database. For a separate, empty lab database, set SOURCE_DSN, run `python -m scripts.seed` once, then run the Python release commands using a new root. Never seed a shared business database.
 
 **Airflow**. Place orchestration/rx_warehouse.py in an existing Airflow 2.10 DAG directory. Set RX_LAB on the Linux worker to the absolute project directory containing the activated-on-demand .venv. All tasks require the same workspace. Trigger rx_warehouse manually. Keep Airflow dependencies separate from the warehouse environment.
 

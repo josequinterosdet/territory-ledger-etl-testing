@@ -1,4 +1,4 @@
-name: Warehouse quality
+name: Territory Ledger ETL Testing
 on: [push, pull_request, workflow_dispatch]
 permissions:
   contents: read
@@ -40,7 +40,13 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
-      - run: docker compose build && docker compose run --rm verify
+      - name: Run from a clean checkout and repeat with the same files
+        run: |
+          for attempt in 1 2; do
+            docker compose up --build --exit-code-from verify
+            python3 -m scripts.check_demo
+            test "$(find artifacts/docker -mindepth 1 -maxdepth 1 -type d | wc -l)" -eq "$attempt"
+          done
       - if: always()
         uses: actions/upload-artifact@v4
         with:

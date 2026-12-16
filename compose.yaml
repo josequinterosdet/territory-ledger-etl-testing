@@ -1,7 +1,3 @@
-x-lab: &lab
-  build: .
-  environment:
-    SOURCE_DSN: postgresql://lab:local-demo@db:5432/lab
 services:
   db:
     image: postgres:16-alpine
@@ -9,22 +5,20 @@ services:
       POSTGRES_USER: lab
       POSTGRES_PASSWORD: local-demo
       POSTGRES_DB: lab
+    tmpfs:
+      - /var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U lab -d lab"]
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U lab -d lab"]
       interval: 2s
       timeout: 3s
       retries: 30
-  seed:
-    <<: *lab
-    command: ["python", "-m", "scripts.seed"]
+  verify:
+    image: territory-ledger-etl-testing:local
+    build: .
+    environment:
+      SOURCE_DSN: postgresql://lab:local-demo@db:5432/lab
     depends_on:
       db:
         condition: service_healthy
-  verify:
-    <<: *lab
-    depends_on:
-      seed:
-        condition: service_completed_successfully
     volumes:
       - ./artifacts:/lab/artifacts
-    command: ["python", "-m", "scripts.release", "--root", "artifacts/postgres"]

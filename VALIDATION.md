@@ -6,4 +6,4 @@ Files in evidence include per-run JUnit results and release manifests, recovery.
 
 The financial feed simulates CDC events from files. There is no connection to a transaction log. The account crosswalk demonstrates deterministic identity resolution, not a full master-data platform. Both sales and settlement data are fictional. The dashboard shows only accepted sales, and SQL also checks unmatched settlement records.
 
-The PostgreSQL adapter, Compose stack, Airflow DAG, GitHub Actions, Windows setup, live browser download and Allure viewer were not verified. The dashboard uses HTML and JavaScript. No Power BI service, hosted data warehouse or regulatory validation was involved.
+The initial PostgreSQL and Compose workflow passed on GitHub Actions. The current workflow checks two consecutive Docker runs from a clean checkout. See the Actions tab for the status of the commit you downloaded. Native Windows, Airflow, the browser download dialog and the Allure viewer remain unverified. The dashboard uses HTML and JavaScript. No Power BI service, hosted data warehouse or regulatory validation was involved.

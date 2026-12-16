@@ -10,3 +10,4 @@ warehouse/.user.yml
 *.duckdb*
 .git/
 node_modules/
+!evidence/sample.duckdb

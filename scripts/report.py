@@ -1,10 +1,11 @@
 """Build a portable, offline release report from observed evidence."""
+import os
 from pathlib import Path
 import json
 from html import escape
 from xml.etree import ElementTree as ET
 
-root = Path("artifacts")
+root = Path(os.getenv("REPORT_ROOT", "artifacts"))
 cards = []
 for path in sorted(root.glob("*/runs/*/release.json")):
     run = json.loads(path.read_text())
@@ -25,7 +26,7 @@ recovery = root / "recovery.xml"
 if recovery.exists():
     suite = ET.parse(recovery).find("testsuite")
     cards.append(f"<p>Recovery suite · {suite.get('tests')} tests · {suite.get('failures')} failures · {suite.get('errors')} errors</p>")
-page = """<!doctype html><html lang="en"><meta charset="utf-8"><title>Rx | Release evidence</title>
+page = """<!doctype html><html lang="en"><meta charset="utf-8"><title>Territory Ledger ETL Testing | Release evidence</title>
 <meta name="viewport" content="width=device-width, initial-scale=1"><style>
 body{background:#f1f5f6;color:#173447;font:16px/1.6 system-ui;max-width:850px;margin:6vw auto;padding:20px}
 details{background:white;border-left:4px solid #098379;padding:16px;margin:10px 0}
