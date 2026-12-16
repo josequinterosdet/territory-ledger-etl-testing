@@ -1,6 +1,49 @@
 # Territory Ledger | ETL Testing
 
+## Quick start
+
 **Run the full demo with Docker Compose v2.** Download the repository ZIP from GitHub and extract it, or clone it. Start Docker Desktop in Linux container mode and open a terminal in the directory containing `compose.yaml`.
+
+For the entire lifecycle use `sh scripts/verify.sh` or `.\scripts\lab.ps1 verify` in PowerShell. The runner installs, starts, runs steps 3–6 and stops the containers. To run only the testing cycle after setup, use the following command.
+
+```sh
+sh scripts/run-etl-validations.sh
+```
+
+PowerShell equivalent: `.\scripts\lab.ps1 run-etl-validations`.
+
+## Individual steps
+
+| Step | Shell | PowerShell | Result |
+| --- | --- | --- | --- |
+| 1 | `sh scripts/install.sh` | `.\scripts\lab.ps1 install` | Pull PostgreSQL and build the test image. Repeat after source or dependency changes. |
+| 2 | `sh scripts/start.sh` | `.\scripts\lab.ps1 start` | Wait for PostgreSQL to become healthy. |
+| 3 | `sh scripts/seed.sh` | `.\scripts\lab.ps1 seed` | Load seven fixed CSV files into rx_source or verify the existing rows. |
+| 4 | `sh scripts/run-etl.sh` | `.\scripts\lab.ps1 run-etl` | Transform three consecutive batches per environment into six candidate snapshots. |
+| 5 | `sh scripts/test.sh` | `.\scripts\lab.ps1 test` | Run dbt tests, Pytest, recovery drills and dashboard checks. |
+| 6 | `sh scripts/report.sh` | `.\scripts\lab.ps1 report` | Render the latest test evidence as HTML. |
+| 7 | `sh scripts/stop.sh` | `.\scripts\lab.ps1 stop` | Remove demo containers and temporary PostgreSQL data. Keep local artifacts. |
+
+Use `sh scripts/test.sh --help` or `.\scripts\lab.ps1 --help`. Run one staged command at a time. A failure returns a nonzero exit status. After a test failure, report can render partial results. A failed transform invalidates the current snapshot pointer. If a process was interrupted, check for an active writer before removing a stale artifacts/staged/writer.lock.
+
+### Data and repeatability
+
+Seed loads all three batches into PostgreSQL. Only the requested batch is ingested at each transformation step. The same rows are used every time. For example, B starts at 2500 cents and its second revision adds a 500-cent refund. The duplicate delivery of F is intentional. A repeated seed compares all rows including duplicates and stops on drift without overwriting data. To reset the temporary source, stop, start and seed again.
+
+### Run a subset
+
+Append one option to the test command in either shell. The default is `--regression`. Subsets reuse the prepared snapshots and run only selected Pytest cases. The full regression also builds and checks the dashboard.
+
+| Option | Focus |
+| --- | --- |
+| `--smoke` | Net totals, fact contract and BI grain |
+| `--reconciliation` | Raw parity, facts, settlements and totals |
+| `--data-quality` | SQL controls, exceptions, rejects and expectations |
+| `--incremental` | Batch continuity, revisions, event replay and dimension history |
+
+Open `artifacts/report.html` for the latest selection. `artifacts/dashboard.html` reflects the last successful full run. Staged snapshots and individual test results stay in `artifacts/staged/`. The separate Compose demo below also supports the original gated publication flow.
+
+## Direct Docker Compose demo
 
 ```sh
 docker compose up --build --exit-code-from verify

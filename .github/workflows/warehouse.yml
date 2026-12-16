@@ -54,3 +54,42 @@ jobs:
           path: artifacts/
       - if: always()
         run: docker compose down -v
+  staged:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify shell lifecycle
+        run: |
+          sh scripts/verify.sh
+          grep -q 'regression · Passed' artifacts/report.html
+          test -s artifacts/dashboard.html
+      - name: Run each stage and each test selection
+        run: |
+          sh scripts/start.sh
+          sh scripts/seed.sh
+          sh scripts/seed.sh
+          sh scripts/run-etl.sh
+          for suite in smoke reconciliation data-quality incremental regression; do
+            sh scripts/test.sh --"$suite"
+            sh scripts/report.sh
+            grep -q "$suite · Passed" artifacts/report.html
+          done
+      - name: Validate PowerShell entry point against the same database
+        shell: pwsh
+        run: |
+          ./scripts/lab.ps1 test --smoke
+          ./scripts/lab.ps1 report
+          if (-not (Select-String -Path artifacts/report.html -Pattern 'smoke · Passed' -Quiet)) { throw 'Smoke report missing' }
+          ./scripts/lab.ps1 run-etl-validations
+          if (-not (Select-String -Path artifacts/report.html -Pattern 'regression · Passed' -Quiet)) { throw 'Regression report missing' }
+      - if: always()
+        run: sh scripts/stop.sh
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: staged-reports
+          path: |
+            artifacts/*.html
+            artifacts/staged/**/*.xml
+            artifacts/staged/**/*.tap

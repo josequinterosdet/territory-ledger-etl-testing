@@ -13,8 +13,8 @@ from uuid import uuid4
 from pipeline.build import build
 
 
-def gate(candidate, evidence):
-    subprocess.run([sys.executable, "-m", "pytest", "quality/tests", "-q",
+def gate(candidate, evidence, *selection):
+    subprocess.run([sys.executable, "-m", "pytest", "quality/tests", "-q", *selection,
                     f"--junitxml={evidence}/junit.xml", f"--alluredir={evidence}/allure"],
                    env=dict(os.environ, WAREHOUSE_FILE=str(candidate.resolve()),
                             GX_ANALYTICS_ENABLED="False"), check=True)

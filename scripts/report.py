@@ -22,6 +22,12 @@ for path in sorted(root.glob("*/runs/*/release.json")):
     <b>{escape(run['status'])}</b></summary><p>{run['started']} · {len(rows)} checks</p>
     <table>{names}</table><p>SHA-256 &nbsp; {run.get('sha256','Unavailable')}</p></details>""")
 
+suite_file = root / "suite.txt"
+if suite_file.exists():
+    state = "Passed" if (root / "PASS").exists() else "Incomplete or failed"
+    cards.insert(0, f"<p>{escape(suite_file.read_text())} · {state}</p>")
+    if (root / "dashboard.tap").exists():
+        cards.append("<p>Dashboard checks · see dashboard.tap for results</p>")
 recovery = root / "recovery.xml"
 if recovery.exists():
     suite = ET.parse(recovery).find("testsuite")
